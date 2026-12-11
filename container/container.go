@@ -97,7 +97,18 @@ func (c *Container) CreateCertSigned(key string, crt string, caKey string, caCrt
 
 // starts the main process with arguments provided
 func (c *Container) Run(path string, bin string, args []string, env []string){
-	(&util.Util{}).Log("DBG", "%#v", map[string]any{"path": path, "bin": bin, "args": args, "env": env})
+	(&util.Util{}).Log("START", "")
+	if err := syscall.Exec(path + "/" + bin, append([]string{bin}, args[:]...), append(os.Environ(), env[:]...)); err != nil {
+		(&util.Util{}).LogFatal("%s", err)
+	}
+}
+
+// starts the main process with arguments provided
+func (c *Container) RunFrom(from string, path string, bin string, args []string, env []string){
+	err := os.Chdir(from)
+	if err != nil {
+		(&util.Util{}).LogFatal("%s", err)
+	}
 	(&util.Util{}).Log("START", "")
 	if err := syscall.Exec(path + "/" + bin, append([]string{bin}, args[:]...), append(os.Environ(), env[:]...)); err != nil {
 		(&util.Util{}).LogFatal("%s", err)
@@ -106,7 +117,18 @@ func (c *Container) Run(path string, bin string, args []string, env []string){
 
 // starts the main process with arguments provided (binary must be absolute path)
 func (c *Container) RunAbsolute(bin string, args []string, env []string){
-	(&util.Util{}).Log("DBG", "%#v", map[string]any{"bin": bin, "args": args, "env": env})
+	(&util.Util{}).Log("START", "")
+	if err := syscall.Exec(bin, append([]string{bin}, args[:]...), append(os.Environ(), env[:]...)); err != nil {
+		(&util.Util{}).LogFatal("%s", err)
+	}
+}
+
+// starts the main process but changes working directoy first
+func (c *Container) RunAbsoluteFrom(from string, bin string, args []string, env []string){
+	err := os.Chdir(from)
+	if err != nil {
+		(&util.Util{}).LogFatal("%s", err)
+	}
 	(&util.Util{}).Log("START", "")
 	if err := syscall.Exec(bin, append([]string{bin}, args[:]...), append(os.Environ(), env[:]...)); err != nil {
 		(&util.Util{}).LogFatal("%s", err)
