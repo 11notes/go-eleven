@@ -271,7 +271,7 @@ func (c *Util) GenerateRandomBase64(n int) (string, error) {
 }
 
 // generate random ASCII from n bytes
-func (c *Util) GenerateRandomASCII(n int) string {
+func (c *Util) GenerateRandomASCII(n int) (string, error)  {
 	const (
 		size  = byte(len(asciiPrintable))
 		limit = size * 2
@@ -290,7 +290,7 @@ func (c *Util) GenerateRandomASCII(n int) string {
 		}
 	}
 
-	return string(out)
+	return string(out), nil
 }
 
 // lookup an FQDN and return the first IP found
